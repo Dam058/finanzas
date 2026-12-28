@@ -1,0 +1,124 @@
+:root {
+  --turq-primary: #00bfa5;
+  --turq-deep: #00897b;
+  --turq-cyan: #00e5ff;
+  --turq-soft: #e0f7fa;
+  --coral: #ff5252;
+  --surface: #ffffff;
+  --bg: #eef9f8;
+}
+
+@keyframes floatGlow {
+  0%, 100% { box-shadow: 0 6px 20px rgba(0, 191, 165, 0.22); }
+  50% { box-shadow: 0 10px 28px rgba(0, 229, 255, 0.34); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+body {
+  background: linear-gradient(180deg, #e6f7f5 0%, #f4fbfa 45%, #eef6f8 100%);
+  color: #0f2942;
+  min-height: 100vh;
+}
+
+.turquoise-nav {
+  background: linear-gradient(120deg, #00897b 0%, #00bfa5 55%, #00acc1 100%);
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  display: inline-grid;
+  place-items: center;
+  animation: floatGlow 3.2s ease-in-out infinite;
+}
+
+.kpi-card {
+  background: linear-gradient(135deg, #00bfa5 0%, #00acc1 100%);
+  color: #ffffff;
+  animation: fadeSlideUp 0.45s ease both;
+}
+
+.card {
+  border-radius: 16px;
+  animation: fadeSlideUp 0.45s ease both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(0, 137, 123, 0.12) !important;
+}
+
+.text-turquoise { color: var(--turq-deep) !important; }
+.text-coral { color: var(--coral) !important; }
+
+.bg-aqua-soft {
+  background-color: var(--turq-soft) !important;
+}
+
+.btn-turquoise {
+  background: linear-gradient(135deg, #00bfa5, #0097a7);
+  color: #fff;
+  border: none;
+}
+
+.btn-turquoise:hover,
+.btn-turquoise:focus {
+  background: linear-gradient(135deg, #00a896, #00838f);
+  color: #fff;
+}
+
+.btn-aqua {
+  background-color: #00e5ff;
+  color: #04393f;
+  border: none;
+}
+
+.btn-aqua:hover {
+  background-color: #18ffff;
+  color: #04393f;
+}
+
+.chart-box {
+  position: relative;
+  min-height: 290px;
+  width: 100%;
+}
+
+.chart-box-sm {
+  position: relative;
+  min-height: 245px;
+  width: 100%;
+}
+
+.budget-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f2fbfa 100%);
+  border: 1px solid #b2ebf2;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.budget-input {
+  width: 96px;
+  text-align: right;
+}
+
+.title-edit-btn {
+  border: 1px dashed #26c6da;
+  background: #e0f7fa;
+  color: #00695c;
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 0.78rem;
+}
+
+.title-edit-btn:hover {
+  background: #b2ebf2;
+}

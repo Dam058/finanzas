@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00bfa5" />
+  <title>Finanzas Web • Turquesa &amp; Excel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+  <link href="./styles.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg sticky-top turquoise-nav shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-white" href="#">
+        <span class="brand-icon"><i class="fa-solid fa-wave-square"></i></span>
+        <span>Mis Finanzas</span>
+      </a>
+
+      <div class="d-flex flex-wrap align-items-center gap-2 my-2 my-lg-0">
+        <select id="monthSelect" class="form-select form-select-sm w-auto" aria-label="Mes activo"></select>
+        <input type="month" id="newMonthInput" class="form-control form-control-sm w-auto" aria-label="Nuevo mes" />
+        <button id="createMonthBtn" class="btn btn-light btn-sm fw-semibold text-turquoise" type="button">
+          <i class="fa-solid fa-plus me-1"></i>Mes
+        </button>
+        <button id="exportExcelBtn" class="btn btn-aqua btn-sm fw-semibold" type="button">
+          <i class="fa-solid fa-file-excel me-1"></i>Exportar Excel
+        </button>
+        <label class="btn btn-outline-light btn-sm mb-0 fw-semibold" for="importExcelInput">
+          <i class="fa-solid fa-file-import me-1"></i>Importar
+        </label>
+        <input type="file" id="importExcelInput" accept=".xlsx,.xls" class="d-none" />
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <div id="alertHost" class="mb-3"></div>
+
+    <!-- KPIs con estética inspirada en el header de la referencia -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-4">
+        <div class="card kpi-card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small fw-semibold text-uppercase opacity-75">Ingresos del Mes</span>
+              <i class="fa-solid fa-arrow-trend-up"></i>
+            </div>
+            <div id="kpiIngresos" class="fs-2 fw-bold mt-2">S/ 0.00</div>
+            <div id="kpiIngresosPrev" class="small opacity-90 mt-1">Sin datos previos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100 bg-white">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center text-muted">
+              <span class="small fw-semibold text-uppercase">Egresos del Mes</span>
+              <i class="fa-solid fa-arrow-trend-down text-coral"></i>
+            </div>
+            <div id="kpiEgresos" class="fs-2 fw-bold text-coral mt-2">S/ 0.00</div>
+            <div id="kpiEgresosComp" class="small text-muted mt-1">Sin datos previos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100 bg-white">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center text-muted">
+              <span class="small fw-semibold text-uppercase">Ahorro Neto (Balance)</span>
+              <i class="fa-solid fa-piggy-bank text-turquoise"></i>
+            </div>
+            <div id="kpiAhorro" class="fs-2 fw-bold mt-2">S/ 0.00</div>
+            <div id="kpiAhorroComp" class="small text-muted mt-1">Sin datos previos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulario + Gráfico Principal de Evolución Lineal -->
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-5">
+        <div class="card border-0 shadow-sm h-100 bg-white">
+          <div class="card-body">
+            <h2 class="h6 fw-bold text-turquoise mb-3">
+              <i class="fa-solid fa-circle-plus me-1"></i>Registro Rápido
+            </h2>
+            <form id="txForm" class="row g-3">
+              <div class="col-12">
+                <label class="form-label small fw-semibold" for="txTitulo">Título del gasto / movimiento</label>
+                <input type="text" id="txTitulo" class="form-control" placeholder="Ej. Cena en Miraflores, Metropolitano, Sueldo" required />
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label small fw-semibold" for="txFecha">Fecha</label>
+                <input type="date" id="txFecha" class="form-control" required />
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label small fw-semibold" for="txTipo">Tipo</label>
+                <select id="txTipo" class="form-select" required>
+                  <option value="Egreso">Egreso</option>
+                  <option value="Ingreso">Ingreso</option>
+                </select>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label small fw-semibold" for="txCategoria">Categoría</label>
+                <select id="txCategoria" class="form-select" required></select>
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label small fw-semibold" for="txMetodo">Método de Pago</label>
+                <select id="txMetodo" class="form-select" required>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Débito">Débito</option>
+                  <option value="Crédito">Crédito</option>
+                </select>
+              </div>
+              <div class="col-12 col-sm-5">
+                <label class="form-label small fw-semibold" for="txMonto">Monto (S/)</label>
+                <input type="number" id="txMonto" class="form-control" step="0.01" min="0.01" placeholder="0.00" required />
+              </div>
+              <div class="col-12 col-sm-7">
+                <label class="form-label small fw-semibold" for="txDescripcion">Nota / Detalle</label>
+                <input type="text" id="txDescripcion" class="form-control" placeholder="Opcional" />
+              </div>
+              <div class="col-12 d-grid">
+                <button type="submit" class="btn btn-turquoise fw-semibold">
+                  <i class="fa-solid fa-floppy-disk me-1"></i>Guardar Movimiento
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100 bg-white">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h2 class="h6 fw-bold text-turquoise mb-0">Evolución en el Tiempo (Balance Acumulado)</h2>
+                <small class="text-muted">Estilo línea con área turquesa vibrante</small>
+              </div>
+              <span id="evolutionSubtitle" class="badge rounded-pill bg-aqua-soft text-turquoise"></span>
+            </div>
+            <div class="chart-box flex-grow-1">
+              <canvas id="evolutionLineChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dos gráficos lineales adicionales + Dona de categorías -->
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100 bg-white">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 class="h6 fw-bold text-turquoise mb-0">Gastos por Categoría vs. Mes Anterior</h2>
+              <span id="compareSubtitle" class="badge rounded-pill bg-aqua-soft text-turquoise"></span>
+            </div>
+            <div class="chart-box-sm flex-grow-1">
+              <canvas id="categoryLineChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100 bg-white">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 class="h6 fw-bold text-turquoise mb-0">Ritmo Diario de Egresos</h2>
+              <span id="dailySubtitle" class="badge rounded-pill bg-aqua-soft text-turquoise"></span>
+            </div>
+            <div class="chart-box-sm flex-grow-1">
+              <canvas id="dailyExpensesChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm h-100 bg-white">
+          <div class="card-body d-flex flex-column">
+            <h2 class="h6 fw-bold text-turquoise mb-3">Distribución por Categoría</h2>
+            <div class="chart-box-sm flex-grow-1">
+              <canvas id="categoryDoughnutChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm h-100 bg-white">
+          <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h2 class="h6 fw-bold text-turquoise mb-0">Presupuestos Asignados ("Sobres")</h2>
+                <div class="small text-muted">Verde &lt; 75% • Ámbar 75%–99% • Coral ≥ 100%</div>
+              </div>
+              <button id="saveBudgetsBtn" class="btn btn-turquoise btn-sm fw-semibold" type="button">
+                Guardar Presupuestos
+              </button>
+            </div>
+            <div id="budgetsGrid" class="row g-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de Movimientos con edición de título -->
+    <div class="card border-0 shadow-sm bg-white">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h6 fw-bold text-turquoise mb-0">Movimientos del Mes</h2>
+          <span id="txCount" class="badge rounded-pill bg-aqua-soft text-turquoise">0 registros</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Título del Gasto</th>
+                <th>Tipo</th>
+                <th>Categoría</th>
+                <th>Método</th>
+                <th>Nota</th>
+                <th class="text-end">Monto (S/)</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal para editar el título de cualquier gasto/movimiento -->
+  <div class="modal fade" id="editTitleModal" tabindex="-1" aria-labelledby="editTitleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header turquoise-nav text-white">
+          <h5 class="modal-title fs-6 fw-bold" id="editTitleModalLabel">
+            <i class="fa-solid fa-pen-to-square me-1"></i>Editar título del movimiento
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="editTitleForm">
+          <div class="modal-body">
+            <input type="hidden" id="editTxId" />
+            <label for="editTxTitle" class="form-label small fw-semibold">Título</label>
+            <input type="text" id="editTxTitle" class="form-control" required />
+            <label for="editTxNote" class="form-label small fw-semibold mt-3">Nota / Detalle</label>
+            <input type="text" id="editTxNote" class="form-control" placeholder="Opcional" />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-turquoise btn-sm fw-semibold">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
